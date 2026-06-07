@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Inventory Predictor | Professional Dashboard</title>
+    <!-- Modern Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* Premium Color Palette */
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-card-hover: rgba(51, 65, 85, 0.9);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            
+            /* Status Colors */
+            --color-kritis: #ef4444;
+            --color-kritis-bg: rgba(239, 68, 68, 0.15);
+            --color-menipis: #f59e0b;
+            --color-menipis-bg: rgba(245, 158, 11, 0.15);
+            --color-aman: #10b981;
+            --color-aman-bg: rgba(16, 185, 129, 0.15);
+
+            /* UI Elements */
+            --border-radius: 16px;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+            background-attachment: fixed;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Glassmorphism Navigation */
+        nav {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Layout Main */
+        main {
+            padding: 2rem 5%;
+            flex: 1;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        @media (max-width: 1024px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Sidebar */
+        .sidebar-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Card Style Umum */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        /* Tombol & Aksi */
+        .action-area {
+            text-align: center;
+        }
+        
+        .action-area h3 {
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--accent-primary);
+            color: var(--text-primary);
+            margin-top: 1rem;
+        }
+
+        .btn-outline:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Summary Stats Area */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+            background: linear-gradient(180deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Tabel Data AI Prediction */
+        .data-section h2 {
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .ingredient-cell {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        /* Badge Status */
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .status-kritis {
+            background: var(--color-kritis-bg);
+            color: var(--color-kritis);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .status-menipis {
+            background: var(--color-menipis-bg);
+            color: var(--color-menipis);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-aman {
+            background: var(--color-aman-bg);
+            color: var(--color-aman);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        /* Loading Overlay */
+        .loading {
+            display: none;
+            margin-top: 1rem;
+            color: var(--accent-primary);
+            font-size: 0.9rem;
+        }
+        
+        .loading i {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* File Upload Area */
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .file-upload i {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-secondary);
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-chart-line"></i>
+            StockPredict AI
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                <i class="fa-solid fa-circle" style="color: var(--color-aman); font-size: 0.6rem;"></i> 
+                System Online
+            </div>
+            <img src="https://ui-avatars.com/api/?name=Admin&background=3b82f6&color=fff" alt="Profile" style="width: 35px; border-radius: 50%;">
+        </div>
+    </nav>
+
+    <main>
+        <!-- Sidebar Kiri -->
+        <aside class="sidebar-panel">
+            <div class="glass-card action-area">
+                <h3><i class="fa-solid fa-cloud-arrow-up"></i> Data Upload</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Upload dataset CSV Anda
+                </p>
+                
+                <!-- Industri Switcher -->
+                <div style="margin-bottom: 1.2rem; text-align: left;">
+                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.4rem; font-weight: 500;">Tipe Industri:</label>
+                    <div style="display: flex; gap: 0.4rem; background: rgba(0,0,0,0.2); padding: 3px; border-radius: 8px;">
+                        <button type="button" id="type-food" onclick="switchIndustry('food')" style="flex: 1; padding: 0.5rem; border: none; border-radius: 6px; background: rgba(59, 130, 246, 0.2); color: white; cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.2s;">
+                            <i class="fa-solid fa-utensils"></i> Food (F&B)
+                        </button>
+                        <button type="button" id="type-warehouse" onclick="switchIndustry('warehouse')" style="flex: 1; padding: 0.5rem; border: none; border-radius: 6px; background: transparent; color: var(--text-secondary); cursor: pointer; font-size: 0.75rem; font-weight: 600; transition: all 0.2s;">
+                            <i class="fa-solid fa-warehouse"></i> Store/Gudang
+                        </button>
+                    </div>
+                </div>
+
+                <div class="file-upload-group" style="text-align: left; margin-bottom: 1rem;">
+                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.2rem;">Sales Data</label>
+                    <input type="file" id="file-sales" accept=".csv" style="width: 100%; margin-bottom: 0.8rem; color: #fff; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 4px;">
+                    
+                    <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.2rem;">Inventory Data</label>
+                    <input type="file" id="file-inventory" accept=".csv" style="width: 100%; margin-bottom: 0.8rem; color: #fff; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 4px;">
+                    
+                    <div id="recipe-input-wrapper">
+                        <label style="font-size: 0.8rem; color: var(--text-secondary); display: block; margin-bottom: 0.2rem;">Recipe Mapping</label>
+                        <input type="file" id="file-recipe" accept=".csv" style="width: 100%; color: #fff; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 4px;">
+                    </div>
+                </div>
+
+                <!-- Format Guidelines -->
+                <div id="format-guidelines" style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 0.8rem; text-align: left; background: rgba(255,255,255,0.01); padding: 8px; border-radius: 6px;">
+                    <h4 style="font-size: 0.78rem; color: #fff; margin-bottom: 0.4rem;"><i class="fa-solid fa-circle-info" style="color: var(--accent-primary);"></i> Format Kolom CSV:</h4>
+                    <div id="format-food" style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.45;">
+                        <span style="color: #fff; font-weight: 500;">Sales:</span> menu_name, transaction_date, quantity_sold<br/>
+                        <span style="color: #fff; font-weight: 500;">Inventory:</span> ingredient_name, stock_current, minimum_stock<br/>
+                        <span style="color: #fff; font-weight: 500;">Recipe:</span> menu_name, ingredient_name, quantity_used
+                    </div>
+                    <div id="format-warehouse" style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.45; display: none;">
+                        <span style="color: #fff; font-weight: 500;">Sales:</span> item_name, transaction_date, quantity_sold<br/>
+                        <span style="color: #fff; font-weight: 500;">Inventory:</span> item_name, stock_current, minimum_stock
+                    </div>
+                </div>
+
+                <button class="btn btn-outline" onclick="uploadDataFiles()" id="btn-upload" style="margin-top: 1.2rem;">
+                    <i class="fa-solid fa-upload"></i> Proses Data
+                </button>
+                <div id="upload-status" style="margin-top: 10px; font-size: 0.85rem; color: var(--color-aman); display: none;">
+                    <i class="fa-solid fa-check-circle"></i> Upload Berhasil!
+                </div>
+            </div>
+
+            <div class="glass-card action-area">
+                <h3><i class="fa-solid fa-brain"></i> AI Engine</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                    Jalankan Model Random Forest
+                </p>
+                <button class="btn" onclick="runPrediction()">
+                    <i class="fa-solid fa-bolt"></i> Run Prediction
+                </button>
+                <div class="loading" id="loading-indicator">
+                    <i class="fa-solid fa-spinner"></i> Analyzing historical data...
+                </div>
+            </div>
+        </aside>
+
+        <!-- Area Konten Utama -->
+        <section class="main-content">
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="glass-card stat-box">
+                    <div class="stat-label">Total Items</div>
+                    <div class="stat-value" id="stat-total">-</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;"><i class="fa-solid fa-boxes-stacked"></i> Tracked items</div>
+                </div>
+                <div class="glass-card stat-box" style="border-bottom: 3px solid var(--color-kritis)">
+                    <div class="stat-label">Critical Stock</div>
+                    <div class="stat-value" id="stat-critical" style="color: var(--color-kritis)">-</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;"><i class="fa-solid fa-triangle-exclamation"></i> Needs immediate action</div>
+                </div>
+                <div class="glass-card stat-box" style="border-bottom: 3px solid var(--color-aman)">
+                    <div class="stat-label">Safe Stock</div>
+                    <div class="stat-value" id="stat-safe" style="color: var(--color-aman)">-</div>
+                    <div style="color: var(--text-secondary); font-size: 0.8rem;"><i class="fa-solid fa-check-circle"></i> Sufficient inventory</div>
+                </div>
+            </div>
+
+            <!-- Charts Section (Dynamically Visible) -->
+            <div class="glass-card" style="margin-bottom: 2rem; display: none;" id="charts-card">
+                <h2><i class="fa-solid fa-chart-pie" style="color: var(--accent-secondary);"></i> Visualisasi Analitik</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-top: 1.2rem;">
+                    <div style="height: 250px; position: relative;">
+                        <h4 style="font-size: 0.85rem; color: var(--text-secondary); text-align: center; margin-bottom: 0.8rem; font-weight: 500;">Distribusi Status Stok</h4>
+                        <canvas id="chart-status"></canvas>
+                    </div>
+                    <div style="height: 250px; position: relative;">
+                        <h4 style="font-size: 0.85rem; color: var(--text-secondary); text-align: center; margin-bottom: 0.8rem; font-weight: 500;">Sisa Hari Terkritis (Top 5)</h4>
+                        <canvas id="chart-days"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel -->
+            <div class="glass-card data-section">
+                <h2><i class="fa-solid fa-table-list"></i> AI Prediction Results</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Est. Days Left</th>
+                                <th>Status Alert</th>
+                                <th>AI Recommendation</th>
+                            </tr>
+                        </thead>
+                        <tbody id="prediction-table-body">
+                            <!-- Data akan dimuat via JS -->
+                            <tr>
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <i class="fa-solid fa-robot"></i>
+                                        <h3>No Predictions Yet</h3>
+                                        <p>Click "Run Prediction" to let the AI analyze your stock data.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let currentIndustry = 'food';
+        let chartStatusInstance = null;
+        let chartDaysInstance = null;
+
+        // Switch Industry Type
+        function switchIndustry(type) {
+            currentIndustry = type;
+            const btnFood = document.getElementById('type-food');
+            const btnWarehouse = document.getElementById('type-warehouse');
+            const recipeWrapper = document.getElementById('recipe-input-wrapper');
+            const formatFood = document.getElementById('format-food');
+            const formatWarehouse = document.getElementById('format-warehouse');
+
+            if (type === 'food') {
+                btnFood.style.background = 'rgba(59, 130, 246, 0.2)';
+                btnFood.style.color = 'white';
+                btnWarehouse.style.background = 'transparent';
+                btnWarehouse.style.color = 'var(--text-secondary)';
+                
+                recipeWrapper.style.display = 'block';
+                formatFood.style.display = 'block';
+                formatWarehouse.style.display = 'none';
+            } else {
+                btnWarehouse.style.background = 'rgba(59, 130, 246, 0.2)';
+                btnWarehouse.style.color = 'white';
+                btnFood.style.background = 'transparent';
+                btnFood.style.color = 'var(--text-secondary)';
+                
+                recipeWrapper.style.display = 'none';
+                formatFood.style.display = 'none';
+                formatWarehouse.style.display = 'block';
+            }
+        }
+
+        // Run Prediction API
+        async function runPrediction() {
+            const btn = document.querySelector('.action-area .btn');
+            const loading = document.getElementById('loading-indicator');
+            const tbody = document.getElementById('prediction-table-body');
+            
+            btn.disabled = true;
+            btn.style.opacity = '0.5';
+            loading.style.display = 'block';
+
+            try {
+                // Pertama jalankan model training (jika belum atau memperbarui dataset yang baru)
+                await fetch('/train', { method: 'POST' });
+                
+                // Panggil endpoint prediksi
+                const response = await fetch('/predict', { method: 'POST' });
+                const data = await response.json();
+
+                tbody.innerHTML = '';
+                
+                if (data.predictions && data.predictions.length > 0) {
+                    // Sort berdasarkan yang paling sedikit sisa harinya
+                    data.predictions.sort((a, b) => a.days_until_empty - b.days_until_empty);
+                    
+                    let criticalCount = 0;
+                    let warningCount = 0;
+                    let safeCount = 0;
+
+                    data.predictions.forEach(item => {
+                        let statusClass = '';
+                        let iconClass = '';
+                        let rec = '';
+                        
+                        if (item.status === 'Kritis') {
+                            statusClass = 'status-kritis';
+                            iconClass = 'fa-triangle-exclamation';
+                            rec = 'Stok kritis! Reorder barang sekarang juga.';
+                            criticalCount++;
+                        } else if (item.status === 'Menipis') {
+                            statusClass = 'status-menipis';
+                            iconClass = 'fa-clock';
+                            rec = 'Rencanakan pengisian stok dalam 2-3 hari ke depan.';
+                            warningCount++;
+                        } else {
+                            statusClass = 'status-aman';
+                            iconClass = 'fa-check';
+                            rec = 'Level stok aman dan optimal.';
+                            safeCount++;
+                        }
+
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td class="ingredient-cell">${item.ingredient_name}</td>
+                            <td>
+                                <div style="font-size: 1.1rem; font-weight: 600;">${item.days_until_empty} <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-secondary)">Hari</span></div>
+                            </td>
+                            <td>
+                                <span class="status-badge ${statusClass}">
+                                    <i class="fa-solid ${iconClass}"></i> ${item.status}
+                                </span>
+                            </td>
+                            <td style="color: var(--text-secondary); font-size: 0.9rem;">
+                                ${rec}
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+
+                    // Update Card Stats
+                    document.getElementById('stat-total').innerText = data.predictions.length;
+                    document.getElementById('stat-critical').innerText = criticalCount;
+                    document.getElementById('stat-safe').innerText = safeCount;
+
+                    // Tampilkan Section Visualisasi
+                    document.getElementById('charts-card').style.display = 'block';
+
+                    // Update Chart.js: Distribusi Status Stok
+                    if (chartStatusInstance) {
+                        chartStatusInstance.destroy();
+                    }
+                    const ctxStatus = document.getElementById('chart-status').getContext('2d');
+                    chartStatusInstance = new Chart(ctxStatus, {
+                        type: 'doughnut',
+                        data: {
+                            labels: ['Kritis', 'Menipis', 'Aman'],
+                            datasets: [{
+                                data: [criticalCount, warningCount, safeCount],
+                                backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                                borderColor: '#1e293b',
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { color: '#f8fafc', font: { family: 'Inter', size: 11 } }
+                                }
+                            }
+                        }
+                    });
+
+                    // Update Chart.js: Top 5 Terkritis (Sisa Hari)
+                    const top5 = data.predictions.slice(0, 5);
+                    const top5Labels = top5.map(item => item.ingredient_name);
+                    const top5Values = top5.map(item => item.days_until_empty);
+
+                    if (chartDaysInstance) {
+                        chartDaysInstance.destroy();
+                    }
+                    const ctxDays = document.getElementById('chart-days').getContext('2d');
+                    chartDaysInstance = new Chart(ctxDays, {
+                        type: 'bar',
+                        data: {
+                            labels: top5Labels,
+                            datasets: [{
+                                label: 'Sisa Hari',
+                                data: top5Values,
+                                backgroundColor: top5.map(item => {
+                                    if (item.status === 'Kritis') return '#ef4444';
+                                    if (item.status === 'Menipis') return '#f59e0b';
+                                    return '#10b981';
+                                }),
+                                borderColor: '#1e293b',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: {
+                                    grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                    ticks: { color: '#94a3b8' }
+                                },
+                                y: {
+                                    grid: { display: false },
+                                    ticks: { color: '#f8fafc', font: { family: 'Inter', size: 10 } }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false }
+                            }
+                        }
+                    });
+                }
+                
+            } catch (error) {
+                console.error("Error running prediction:", error);
+                alert("Gagal terhubung ke AI Engine.");
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                loading.style.display = 'none';
+            }
+        }
+
+        // Upload CSV files
+        async function uploadDataFiles() {
+            const fileSales = document.getElementById('file-sales').files[0];
+            const fileInventory = document.getElementById('file-inventory').files[0];
+            const fileRecipe = document.getElementById('file-recipe').files[0];
+            const btnUpload = document.getElementById('btn-upload');
+            const statusDiv = document.getElementById('upload-status');
+
+            if (!fileSales || !fileInventory) {
+                alert("Mohon pilih file CSV Sales dan Inventory terlebih dahulu!");
+                return;
+            }
+
+            if (currentIndustry === 'food' && !fileRecipe) {
+                alert("Untuk tipe industri Food (F&B), silakan pilih file Recipe Mapping juga!");
+                return;
+            }
+
+            btnUpload.disabled = true;
+            btnUpload.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengunggah...';
+            statusDiv.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('industry_type', currentIndustry);
+            formData.append('sales', fileSales);
+            formData.append('inventory', fileInventory);
+            if (currentIndustry === 'food') {
+                formData.append('recipe', fileRecipe);
+            }
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    statusDiv.style.display = 'block';
+                    setTimeout(() => { statusDiv.style.display = 'none'; }, 5000);
+                } else {
+                    const errorData = await response.json();
+                    alert("Gagal mengunggah file: " + (errorData.detail || "Silakan periksa format CSV."));
+                }
+            } catch (error) {
+                console.error("Upload error:", error);
+                alert("Terjadi kesalahan jaringan saat mengunggah file.");
+            } finally {
+                btnUpload.disabled = false;
+                btnUpload.innerHTML = '<i class="fa-solid fa-upload"></i> Proses Data';
+            }
+        }
+    </script>
+</body>
+</html>

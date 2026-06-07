@@ -1,0 +1,27 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# Model hasil training (akan di-generate ulang di server)
+models/*.pkl
+
+# Upload sementara
+uploads/temp/*
+uploads/failed/*
+uploads/validated/*
+
+# Log files
+logs/*
+
+# Data processed (hasil olahan, bukan raw)
+data/processed/*
+
+# Jaga agar folder kosong tetap ada di Git
+!models/.gitkeep
+!uploads/temp/.gitkeep
+!uploads/failed/.gitkeep
+!uploads/validated/.gitkeep
+!logs/.gitkeep
+!data/processed/.gitkeep
