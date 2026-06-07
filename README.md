@@ -187,3 +187,5 @@ def predict_inventory(new_data_df):
 3. **Backend Service:** Gunakan Gunicorn dengan Uvicorn worker untuk performa maksimal: `gunicorn api.main:app -k uvicorn.workers.UvicornWorker -w 4 -b 0.0.0.0:8000`
 4. **Reverse Proxy:** Gunakan Nginx untuk load balancing dan menghandle SSL (HTTPS).
 5. **Background Tasks:** Jika data upload dalam ukuran besar (contoh CSV >100MB), gunakan Celery + Redis agar file diproses di background (Asynchronous).
+
+Project ini sudah di deploy ke web dengan URL : https://stock-predict-forreal.onrender.com
